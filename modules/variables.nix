@@ -93,7 +93,7 @@ in
 
     user = {
       username = "benoon";
-      email = "benbahar321@gmail.com";
+      email = "72699618+B3n00n@users.noreply.github.com";
     };
 
     theme = {
