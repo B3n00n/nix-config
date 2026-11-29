@@ -26,7 +26,9 @@ in
     ./programs/kitty.nix
     ./programs/mako.nix
     ./programs/neovim
+    ./programs/nexon.nix
     ./programs/pokemmo.nix
+    ./programs/rustdesk.nix
     ./programs/spicetify.nix
     ./programs/vscode.nix
     ./programs/waybar
@@ -59,7 +61,7 @@ in
       # Dev
       android-studio
       arduino-ide
-      godot_4_6
+      godot_4_7
       plasticscm-client-complete
       (unityhub.override { extraLibs = pkgs': [ pkgs'.harfbuzz ]; }) # Unity 6000 fix
       tiled
