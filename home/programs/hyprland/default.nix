@@ -1,138 +1,117 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, theme, vars, ... }:
 
 let
-  vars = config.system.variables;
-  theme = config.theme;
+  c = theme.colors;
+  inherit (theme) hyprRgba;
+  monitors = vars.hardware.monitors;
+
+  call  = args: { _args = args; };
+  curve = name: p1: p2: call [ name { type = "bezier"; points = [ p1 p2 ]; } ];
+  anim  = leaf: speed: bezier: style: { inherit leaf speed bezier; enabled = true; } // lib.optionalAttrs (style != null) { inherit style; };
+  layer = namespace: effects: { match.namespace = namespace; } // effects;
 in
 {
   imports = [ ./bindings.nix ];
 
   wayland.windowManager.hyprland = {
-    enable = true;
-    xwayland.enable = true;
-    configType = "hyprlang";
+    enable     = true;
+    configType = "lua";
+
+    systemd.variables = [ "--all" ];
 
     settings = {
       monitor = [
-        "${vars.hardware.monitors.external2},1920x1080@165,-3840x0,1"
-        "${vars.hardware.monitors.external1},1920x1080@165,-1920x0,1"
-        "${vars.hardware.monitors.laptop},preferred,0x0,1"
-        ",preferred,auto,1"
+        { output = monitors.left;   mode = "1920x1080@165"; position = "-3840x0"; scale = 1; }
+        { output = monitors.center; mode = "1920x1080@165"; position = "-1920x0"; scale = 1; }
+        { output = monitors.laptop; mode = "preferred";     position = "0x0";     scale = 1; }
+        { output = "";              mode = "preferred";     position = "auto";    scale = 1; }
       ];
 
-      "$terminal" = vars.apps.terminal;
-      "$fileManager" = vars.apps.fileManager;
-      "$browser" = vars.apps.browser;
-      "$menu" = vars.apps.launcher;
-      "$mainMod" = "ALT";
+      env = lib.mapAttrsToList (name: value: call [ name (toString value) ]) config.home.sessionVariables;
 
-      exec-once = [
-        "${pkgs.networkmanagerapplet}/bin/nm-applet"
-        "${pkgs.wl-clipboard}/bin/wl-paste --type text  --watch ${pkgs.cliphist}/bin/cliphist store"
-        "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store"
-      ];
-
-      env = [
-        "XCURSOR_THEME,${vars.theme.cursorTheme}"
-        "XCURSOR_SIZE,${toString vars.theme.cursorSize}"
-        "HYPRCURSOR_SIZE,${toString vars.theme.cursorSize}"
-        "LIBVA_DRIVER_NAME,iHD"
-      ];
-
-      general = {
-        gaps_in = 5;
-        gaps_out = 10;
-        border_size = theme.border.width;
-        "col.active_border" =
-          "${theme.hyprRgba theme.colors.primary "ee"} ${theme.hyprRgba theme.colors.primaryLight "ee"} 45deg";
-        "col.inactive_border" = theme.hyprRgba theme.colors.surface2 "aa";
-        resize_on_border = false;
-        allow_tearing = false;
-        layout = "dwindle";
-      };
-
-      decoration = {
-        rounding = theme.border.radius;
-        active_opacity = 1.0;
-        inactive_opacity = 1.0;
-
-        shadow = {
-          enabled = true;
-          range = 4;
-          render_power = 3;
-          color = theme.hyprRgba theme.colors.background "ee";
+      config = {
+        general = {
+          gaps_out    = 10;
+          border_size = theme.border.width;
+          col = {
+            active_border   = { colors = [ (hyprRgba c.primary "ee") (hyprRgba c.primaryLight "ee") ]; angle = 45; };
+            inactive_border = hyprRgba c.surface2 "aa";
+          };
         };
 
-        blur = {
-          enabled = true;
-          size = 3;
-          passes = 1;
-          vibrancy = 0.1696;
+        decoration = {
+          rounding     = theme.border.radius;
+          shadow.color = hyprRgba c.background "ee";
+          blur.size    = 3;
+        };
+
+        dwindle.preserve_split = true;
+
+        misc = {
+          force_default_wallpaper  = 0;
+          disable_hyprland_logo    = true;
+          disable_splash_rendering = true;
+        };
+
+        input = {
+          kb_layout  = "us,il";
+          kb_options = "grp:win_space_toggle";
         };
       };
 
-      animations = {
-        enabled = true;
-
-        bezier = [
-          "easeOutQuint,0.23,1,0.32,1"
-          "easeInOutCubic,0.65,0.05,0.36,1"
-          "linear,0,0,1,1"
-          "almostLinear,0.5,0.5,0.75,1"
-          "quick,0.15,0,0.1,1"
-        ];
-
-        animation = [
-          "global,1,10,default"
-          "border,1,5.39,easeOutQuint"
-          "windows,1,4.79,easeOutQuint"
-          "windowsIn,1,4.1,easeOutQuint,popin 87%"
-          "windowsOut,1,1.49,linear,popin 87%"
-          "fadeIn,1,1.73,almostLinear"
-          "fadeOut,1,1.46,almostLinear"
-          "fade,1,3.03,quick"
-          "layers,1,3.81,easeOutQuint"
-          "layersIn,1,4,easeOutQuint,fade"
-          "layersOut,1,1.5,linear,fade"
-          "fadeLayersIn,1,1.79,almostLinear"
-          "fadeLayersOut,1,1.39,almostLinear"
-          "workspaces,1,1.94,almostLinear,fade"
-          "workspacesIn,1,1.21,almostLinear,fade"
-          "workspacesOut,1,1.94,almostLinear,fade"
-          "zoomFactor,1,7,quick"
-        ];
-      };
-
-      dwindle.preserve_split = true;
-
-      misc = {
-        force_default_wallpaper = 0;
-        disable_hyprland_logo = true;
-        disable_splash_rendering = true;
-      };
-
-      input = {
-        kb_layout = "us,il";
-        # Switching at the xkb level (not via a Hyprland keybind) so hyprlock
-        # picks it up too — hyprlock has no layout-switch keybind of its own.
-        kb_options = "grp:win_space_toggle";
-        follow_mouse = 1;
-        sensitivity = 0;
-        touchpad.natural_scroll = false;
-      };
-
-      gesture = "3,horizontal,workspace";
-    };
-  };
-
-  xdg.portal = {
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config = {
-      common.default = [ "gtk" ];
-      hyprland.default = [
-        "hyprland"
-        "gtk"
+      curve = [
+        (curve "easeOutQuint"   [ 0.23 1 ]    [ 0.32 1 ])
+        (curve "easeInOutCubic" [ 0.65 0.05 ] [ 0.36 1 ])
+        (curve "linear"         [ 0 0 ]       [ 1 1 ])
+        (curve "almostLinear"   [ 0.5 0.5 ]   [ 0.75 1 ])
+        (curve "quick"          [ 0.15 0 ]    [ 0.1 1 ])
       ];
+
+      animation = [
+        (anim "global"        10   "default"      null)
+        (anim "border"        5.39 "easeOutQuint" null)
+        (anim "windows"       4.79 "easeOutQuint" null)
+        (anim "windowsIn"     4.1  "easeOutQuint" "popin 87%")
+        (anim "windowsOut"    1.49 "linear"       "popin 87%")
+        (anim "fadeIn"        1.73 "almostLinear" null)
+        (anim "fadeOut"       1.46 "almostLinear" null)
+        (anim "fade"          3.03 "quick"        null)
+        (anim "layers"        3.81 "easeOutQuint" null)
+        (anim "layersIn"      4    "easeOutQuint" "fade")
+        (anim "layersOut"     1.5  "linear"       "fade")
+        (anim "fadeLayersIn"  1.79 "almostLinear" null)
+        (anim "fadeLayersOut" 1.39 "almostLinear" null)
+        (anim "workspaces"    1.94 "almostLinear" "fade")
+        (anim "workspacesIn"  1.21 "almostLinear" "fade")
+        (anim "workspacesOut" 1.94 "almostLinear" "fade")
+        (anim "zoomFactor"    7    "quick"        null)
+      ];
+
+      layer_rule = [
+        (layer "^(rofi)$"                       { blur = true; ignore_alpha = 0.3; animation = "popin 90%"; })
+        (layer "^(quickshell:.*)$"              { blur = true; blur_popups = true; ignore_alpha = 0.3; })
+        (layer "^(quickshell:(osd|toasts))$"    { no_anim = true; })
+      ];
+
+      window_rule = [
+        { match.class = ".*"; suppress_event = "maximize"; }
+        {
+          match    = { class = "^$"; title = "^$"; xwayland = true; float = true; fullscreen = false; pin = false; };
+          no_focus = true;
+        }
+      ];
+
+      gesture = { fingers = 3; direction = "horizontal"; action = "workspace"; };
     };
   };
+
+  services = {
+    hyprpolkitagent.enable = true;
+    cliphist = {
+      enable      = true;
+      allowImages = true;
+    };
+  };
+
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 }

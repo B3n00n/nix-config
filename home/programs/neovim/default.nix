@@ -1,22 +1,10 @@
-{ config, pkgs, ... }:
-
-let
-  theme = config.theme;
-  luaConfig = builtins.replaceStrings
-    [ "@COLORSCHEME@" "@LUALINE@" "@BACKGROUND@" ]
-    [
-      theme.apps.neovim.colorscheme
-      theme.apps.neovim.lualine
-      (if theme.dark then "dark" else "light")
-    ]
-    (builtins.readFile ./init.lua);
-in
+{ pkgs, theme, ... }:
 {
   programs.neovim = {
-    enable = true;
+    enable        = true;
     defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
+    viAlias       = true;
+    vimAlias      = true;
 
     plugins = with pkgs.vimPlugins; [
       theme.apps.neovim.plugin
@@ -32,7 +20,6 @@ in
 
       telescope-nvim
       telescope-fzf-native-nvim
-      plenary-nvim
 
       nvim-lspconfig
 
@@ -44,21 +31,16 @@ in
       cmp_luasnip
 
       gitsigns-nvim
-      comment-nvim
       nvim-autopairs
       indent-blankline-nvim
     ];
 
-    initLua = luaConfig;
+    initLua = ''
+      vim.o.background = "${if theme.dark then "dark" else "light"}"
+      vim.cmd.colorscheme("${theme.apps.neovim.colorscheme}")
+      vim.g.lualine_theme = "${theme.apps.neovim.lualine}"
+    '' + builtins.readFile ./init.lua;
 
-    withRuby = false;
-    withPython3 = false;
-
-    extraPackages = with pkgs; [
-      ripgrep      # telescope live_grep
-      fd           # telescope find_files
-      tree-sitter
-      gcc          # treesitter parser compilation
-    ];
+    extraPackages = with pkgs; [ ripgrep fd ];
   };
 }

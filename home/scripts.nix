@@ -1,41 +1,26 @@
-# Shell scripts wrapped with their runtime closures. writeShellApplication
-# supplies the shebang and `set -euo pipefail`, so the .sh files carry neither.
-{ pkgs, ... }:
+{ config, lib, pkgs, vars, ... }:
 
 let
-  mkScript =
-    name: runtimeInputs:
-    pkgs.writeShellApplication {
-      inherit name runtimeInputs;
-      text = builtins.readFile (./scripts + "/${name}.sh");
-    };
+  script = name: runtimeInputs: runtimeEnv: pkgs.writeShellApplication {
+    inherit name runtimeInputs runtimeEnv;
+    text = builtins.readFile ./scripts/${name}.sh;
+  };
+
+  palettes = map (lib.removeSuffix ".nix") (builtins.attrNames (builtins.readDir ./theme/palettes));
 in
 {
   home.packages = with pkgs; [
-    (mkScript "screenshot" [
-      grim
-      slurp
-      wl-clipboard
-      libnotify
-      coreutils
-    ])
+    (script "screenshot" [ grim slurp wl-clipboard libnotify coreutils ] {
+      SCREENSHOT_DIR = config.xdg.userDirs.pictures;
+    })
 
-    (mkScript "power-menu" [
-      wofi
-      hyprland
-      systemd
-      libnotify
-    ])
+    (script "power-menu" [ rofi hyprland systemd libnotify ] { })
 
-    (mkScript "theme-switcher" [
-      wofi
-      systemd
-      libnotify
-      git
-      gnused
-      gawk
-      findutils
-      coreutils
-    ])
+    (script "theme-switcher" [ rofi libnotify gnused ] {
+      FLAKE         = "/etc/nixos";
+      THEMES        = lib.concatStringsSep " " palettes;
+      CURRENT_THEME = vars.theme;
+      TERMINAL      = vars.apps.terminal;
+    })
   ];
 }

@@ -1,14 +1,9 @@
-# Spicetify — themed, ad-blocked Spotify
-{ config, pkgs, inputs, ... }:
-
-let
-  theme = config.theme;
-  spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in
+{ inputs, theme, spicePkgs, ... }:
 {
-  programs.spicetify = {
-    enable = true;
+  imports = [ inputs.spicetify-nix.homeManagerModules.default ];
 
+  programs.spicetify = {
+    enable      = true;
     theme       = theme.apps.spicetify.theme;
     colorScheme = theme.apps.spicetify.colorScheme;
 

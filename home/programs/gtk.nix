@@ -1,14 +1,11 @@
-{ config, pkgs, ... }:
+{ theme, ... }:
 
 let
-  vars  = config.system.variables;
-  theme = config.theme;
-  c     = theme.colors;
+  c = theme.colors;
 
-  # Identical for GTK 3 and 4.
   extraConfig = {
     gtk-application-prefer-dark-theme = theme.dark;
-    gtk-decoration-layout = "menu:close";
+    gtk-decoration-layout             = "menu:close";
   };
 
   gtk3Css = theme.cssDefineColors {
@@ -62,41 +59,30 @@ in
       package = theme.apps.gtk.themePackage;
     };
 
-    font = {
-      name = theme.fonts.sansSerif;
-      size = theme.fonts.size.normal;
-    };
-
     iconTheme = {
       name    = theme.apps.gtk.iconName;
       package = theme.apps.gtk.iconPackage;
     };
 
-    cursorTheme = {
-      name    = vars.theme.cursorTheme;
-      package = pkgs.bibata-cursors;
-      size    = vars.theme.cursorSize;
+    font = {
+      name = theme.fonts.sansSerif;
+      size = theme.fonts.size.normal;
     };
 
-    # Palette overrides on top of the chosen theme so colors match exactly.
     gtk3 = { inherit extraConfig; extraCss = gtk3Css; };
-    gtk4 = { inherit extraConfig; extraCss = gtk4Css; }; # libadwaita
+    gtk4 = { inherit extraConfig; extraCss = gtk4Css; };
   };
 
-  # Canonical freedesktop "prefers dark" signal. xdg-desktop-portal-gtk
-  # exposes this via org.freedesktop.appearance; Firefox/libadwaita/Electron
-  # all honor it. Don't add per-app dark prefs.
-  dconf.settings."org/gnome/desktop/interface".color-scheme =
-    if theme.dark then "prefer-dark" else "default";
+  home.pointerCursor = {
+    inherit (theme.cursor) name package size;
+    gtk.enable        = true;
+    hyprcursor.enable = true;
+  };
 
-  # Qt picks up GTK colors via the platform theme; adwaita-qt is just the
-  # widget style.
+  dconf.settings."org/gnome/desktop/interface".color-scheme = if theme.dark then "prefer-dark" else "default";
+
   qt = {
-    enable = true;
-    platformTheme.name = "gtk";
-    style = {
-      name = if theme.dark then "adwaita-dark" else "adwaita";
-      package = pkgs.adwaita-qt;
-    };
+    enable             = true;
+    platformTheme.name = "gtk3";
   };
 }

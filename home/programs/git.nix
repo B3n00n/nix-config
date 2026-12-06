@@ -1,8 +1,4 @@
-{ config, ... }:
-
-let
-  vars = config.system.variables;
-in
+{ vars, ... }:
 {
   programs.git = {
     enable = true;
@@ -12,10 +8,10 @@ in
       user.email = vars.user.email;
 
       alias = {
-        st = "status";
-        co = "checkout";
-        br = "branch";
-        ci = "commit";
+        st      = "status";
+        co      = "checkout";
+        br      = "branch";
+        ci      = "commit";
         unstage = "reset HEAD --";
       };
     };

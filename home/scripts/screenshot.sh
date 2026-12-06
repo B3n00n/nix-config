@@ -1,19 +1,15 @@
-# Capture a selected area, save it to ~/Pictures and copy it to the clipboard.
+mkdir -p "$SCREENSHOT_DIR"
+file="$SCREENSHOT_DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
 
-PICTURES_DIR="$HOME/Pictures"
-mkdir -p "$PICTURES_DIR"
+geometry=$(slurp) || exit 0
 
-SCREENSHOT_FILE="$PICTURES_DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
-
-if grim -g "$(slurp)" "$SCREENSHOT_FILE"; then
-  if wl-copy < "$SCREENSHOT_FILE"; then
-    notify-send "Screenshot" "Saved to $SCREENSHOT_FILE and copied to clipboard" \
-      --icon="$SCREENSHOT_FILE" --urgency=normal
-  else
-    notify-send "Screenshot" "Saved to $SCREENSHOT_FILE (clipboard copy failed)" \
-      --icon="$SCREENSHOT_FILE" --urgency=normal
-  fi
-else
-  notify-send "Screenshot Failed" "Could not capture screenshot" --urgency=critical
+if ! grim -g "$geometry" "$file"; then
+  notify-send --urgency=critical "Screenshot failed" "Could not capture the selected area"
   exit 1
+fi
+
+if wl-copy < "$file"; then
+  notify-send --icon="$file" "Screenshot" "Saved to $file and copied to clipboard"
+else
+  notify-send --icon="$file" "Screenshot" "Saved to $file (clipboard copy failed)"
 fi

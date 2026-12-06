@@ -1,37 +1,36 @@
-# Thunar "Create Document" templates.
-{ lib, pkgs, ... }:
+{ lib, ... }:
 
 let
   templates = {
-    "Empty.txt"    = { text = "\n"; };
-    "Document.md"  = { text = "\n"; };
-    "Data.json"    = { text = "{\n\n}\n"; };
-    "Module.nix"   = { text = "{ config, lib, pkgs, ... }:\n{\n\n}\n"; };
-    "Script.sh"    = { executable = true; text = ''
-      #!/usr/bin/env bash
-      set -euo pipefail
+    "Empty.txt".text   = "\n";
+    "Document.md".text = "\n";
+    "Data.json".text   = "{\n\n}\n";
+    "Module.nix".text  = "{ config, lib, pkgs, ... }:\n{\n\n}\n";
 
-    ''; };
-    "Script.py"    = { executable = true; text = ''
-      #!/usr/bin/env python3
+    "Script.sh" = {
+      executable = true;
+      text = ''
+        #!/usr/bin/env bash
+        set -euo pipefail
 
-      def main() -> None:
-          pass
+      '';
+    };
+
+    "Script.py" = {
+      executable = true;
+      text = ''
+        #!/usr/bin/env python3
+
+        def main() -> None:
+            pass
 
 
-      if __name__ == "__main__":
-          main()
-    ''; };
-  };
-
-  mkTemplate = name: { text, executable ? false }: {
-    name = "Templates/${name}";
-    value = {
-      source = pkgs.writeText name text;
-      inherit executable;
+        if __name__ == "__main__":
+            main()
+      '';
     };
   };
 in
 {
-  home.file = lib.mapAttrs' mkTemplate templates;
+  home.file = lib.mapAttrs' (name: lib.nameValuePair "Templates/${name}") templates;
 }

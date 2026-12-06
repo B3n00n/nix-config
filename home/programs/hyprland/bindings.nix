@@ -1,88 +1,65 @@
-# Hyprland bindings.
-{ ... }:
+{ config, lib, vars, ... }:
 
 let
-  mod = "$mainMod";
+  lua = lib.generators.mkLuaInline;
+  mod = "ALT";
 
-  workspaceKeys = [ "1" "2" "3" "4" "5" "6" "7" "8" "9" "0" ];
-  workspaceOf = k: if k == "0" then "10" else k;
+  bind = keys: dispatcher: opts: { _args = [ keys (lua dispatcher) ] ++ lib.optional (opts != { }) opts; };
+  run  = keys: command: opts: bind keys "hl.dsp.exec_cmd(${builtins.toJSON command})" opts;
+  exec = keys: command: run keys command { };
+  key  = ws: toString (lib.mod ws 10);
+
+  brightness = step: "brightnessctl -e4 -n2 set ${step} && ${lib.getExe' config.programs.quickshell.package "qs"} -c default ipc call brightness refresh";
+
+  clipboard = "cliphist list | rofi -dmenu -theme menu -p Clipboard -display-columns 2 -theme-str 'window { width: 640px; } listview { lines: 10; }' | cliphist decode | wl-copy";
 in
 {
-  wayland.windowManager.hyprland.settings = {
-    # Layout switch (Win+Space) is handled at the xkb level via kb_options
-    # in default.nix so hyprlock inherits it.
-    bind = [
-      # Core apps
-      "${mod}, RETURN, exec, $terminal"
-      "${mod}, Q, killactive,"
-      "${mod}, F, exec, $fileManager"
-      "${mod}, BACKSLASH, exec, $menu"
+  wayland.windowManager.hyprland.settings.bind = [
+    (exec "${mod} + RETURN"    vars.apps.terminal)
+    (exec "${mod} + F"         vars.apps.fileManager)
+    (exec "${mod} + B"         vars.apps.browser)
+    (exec "${mod} + BACKSLASH" "rofi -show drun")
+    (exec "${mod} + D"         "discord")
+    (exec "${mod} + V"         "code")
+    (exec "${mod} + S"         "spotify")
+    (exec "${mod} + C"         clipboard)
+    (exec "${mod} + L"         "loginctl lock-session")
+    (exec "${mod} + SHIFT + S" "screenshot")
+    (exec "${mod} + SHIFT + T" "theme-switcher")
 
-      # App launchers
-      "${mod}, B, exec, $browser"
-      "${mod}, D, exec, discord"
-      "${mod}, V, exec, code"
-      "${mod}, S, exec, spotify"
+    (bind "${mod} + Q"     "hl.dsp.window.close()"                         { })
+    (bind "${mod} + W"     ''hl.dsp.window.fullscreen({ mode = "maximized" })'' { })
+    (bind "${mod} + T"     ''hl.dsp.layout("togglesplit")''                { })
+    (bind "${mod} + SPACE" "hl.dsp.window.float()"                         { })
 
-      # System
-      "${mod}, L, exec, hyprlock"
-      "${mod} SHIFT, S, exec, screenshot"
-      "${mod} SHIFT, T, exec, theme-switcher"
-      "${mod}, C, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
+    (bind "${mod} + E"         ''hl.dsp.window.move({ workspace = "special:magic" })'' { })
+    (bind "${mod} + SHIFT + E" ''hl.dsp.workspace.toggle_special("magic")''          { })
 
-      # Window management
-      "${mod}, E, movetoworkspace, special:magic"
-      "${mod}, W, fullscreen, 1"
-      "${mod}, T, layoutmsg, togglesplit"
-      "${mod}, SPACE, togglefloating,"
+    (bind "${mod} + left"  ''hl.dsp.focus({ direction = "left" })''  { })
+    (bind "${mod} + right" ''hl.dsp.focus({ direction = "right" })'' { })
+    (bind "${mod} + up"    ''hl.dsp.focus({ direction = "up" })''    { })
+    (bind "${mod} + down"  ''hl.dsp.focus({ direction = "down" })''  { })
 
-      # Focus movement
-      "${mod}, left,  movefocus, l"
-      "${mod}, right, movefocus, r"
-      "${mod}, up,    movefocus, u"
-      "${mod}, down,  movefocus, d"
+    (bind "${mod} + CTRL + left"  ''hl.dsp.workspace.move({ monitor = "l" })'' { })
+    (bind "${mod} + CTRL + right" ''hl.dsp.workspace.move({ monitor = "r" })'' { })
 
-      # Special workspace toggle
-      "${mod} SHIFT, E, togglespecialworkspace, magic"
+    (bind "${mod} + mouse_down" ''hl.dsp.focus({ workspace = "e+1" })'' { })
+    (bind "${mod} + mouse_up"   ''hl.dsp.focus({ workspace = "e-1" })'' { })
 
-      # Move workspace to monitor
-      "${mod} CTRL, left,  movecurrentworkspacetomonitor, l"
-      "${mod} CTRL, right, movecurrentworkspacetomonitor, r"
+    (bind "${mod} + mouse:272" "hl.dsp.window.drag()"   { mouse = true; })
+    (bind "${mod} + mouse:273" "hl.dsp.window.resize()" { mouse = true; })
 
-      # Workspace scrolling
-      "${mod}, mouse_down, workspace, e+1"
-      "${mod}, mouse_up,   workspace, e-1"
-    ]
-    # Workspace switch and move-window-to-workspace per number key
-    ++ map (k: "${mod}, ${k}, workspace, ${workspaceOf k}") workspaceKeys
-    ++ map (k: "${mod} SHIFT, ${k}, movetoworkspace, ${workspaceOf k}") workspaceKeys;
-
-    bindm = [
-      "${mod}, mouse:272, movewindow"
-      "${mod}, mouse:273, resizewindow"
-    ];
-
-    # Repeatable while held
-    bindel = [
-      ",XF86AudioRaiseVolume,  exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
-      ",XF86AudioLowerVolume,  exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-      ",XF86AudioMute,         exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-      ",XF86AudioMicMute,      exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-      ",XF86MonBrightnessUp,   exec, brightnessctl -e4 -n2 set 5%+"
-      ",XF86MonBrightnessDown, exec, brightnessctl -e4 -n2 set 5%-"
-    ];
-
-    # Active while the screen is locked
-    bindl = [
-      ",XF86AudioNext,  exec, playerctl next"
-      ",XF86AudioPause, exec, playerctl play-pause"
-      ",XF86AudioPlay,  exec, playerctl play-pause"
-      ",XF86AudioPrev,  exec, playerctl previous"
-    ];
-
-    windowrule = [
-      "match:class .*, suppress_event maximize"
-      "match:class ^$, match:title ^$, match:xwayland 1, match:float 1, match:fullscreen 0, match:pin 0, no_focus 1"
-    ];
-  };
+    (run "XF86AudioRaiseVolume"  "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" { locked = true; repeating = true; })
+    (run "XF86AudioLowerVolume"  "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"      { locked = true; repeating = true; })
+    (run "XF86MonBrightnessUp"   (brightness "5%+")                               { locked = true; repeating = true; })
+    (run "XF86MonBrightnessDown" (brightness "5%-")                               { locked = true; repeating = true; })
+    (run "XF86AudioMute"         "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"     { locked = true; })
+    (run "XF86AudioMicMute"      "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"   { locked = true; })
+    (run "XF86AudioNext"         "playerctl next"                                 { locked = true; })
+    (run "XF86AudioPause"        "playerctl play-pause"                           { locked = true; })
+    (run "XF86AudioPlay"         "playerctl play-pause"                           { locked = true; })
+    (run "XF86AudioPrev"         "playerctl previous"                             { locked = true; })
+  ]
+  ++ map (ws: bind "${mod} + ${key ws}"         "hl.dsp.focus({ workspace = ${toString ws} })"       { }) (lib.range 1 10)
+  ++ map (ws: bind "${mod} + SHIFT + ${key ws}" "hl.dsp.window.move({ workspace = ${toString ws} })" { }) (lib.range 1 10);
 }

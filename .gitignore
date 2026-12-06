@@ -1,17 +1,13 @@
-# Flake build outputs
 result
 result-*
 
-# Nix build artifacts
 *.qcow2
 *.vdi
 *.vmdk
 
-# Editor files
 *~
 .*.swp
 .*.swo
 *.bak
 
-# Claude Code local settings
 .claude/settings.local.json

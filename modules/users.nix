@@ -1,13 +1,10 @@
-{ config, pkgs, ... }:
-
-let
-  vars = config.system.variables;
-in
+{ pkgs, vars, ... }:
 {
   users.users.${vars.user.username} = {
     isNormalUser = true;
-    # dialout: serial access (Arduino, uDMX).
-    extraGroups = [ "wheel" "networkmanager" "audio" "video" "dialout" ];
-    shell = pkgs.zsh;
+    shell        = pkgs.zsh;
+    extraGroups  = [ "wheel" "networkmanager" "dialout" "docker" ];
   };
+
+  programs.zsh.enable = true;
 }

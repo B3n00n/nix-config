@@ -1,26 +1,15 @@
-# Lock / logout / reboot / shutdown picker.
+tile() { printf '<span size="xx-large">%s</span>\n%s' "$1" "$2"; }
 
-selected=$(printf '%s\n' "  Lock" "  Logout" "  Reboot" "  Shutdown" |
-  wofi --dmenu --prompt "Power Menu" --width 300 --height 200 || true)
-
-if [ -z "$selected" ]; then
-  exit 0
-fi
+selected=$(printf '%s|%s|%s|%s' \
+  "$(tile '󰌾' Lock)" \
+  "$(tile '󰍃' Logout)" \
+  "$(tile '󰜉' Reboot)" \
+  "$(tile '󰐥' Shutdown)" |
+  rofi -dmenu -sep '|' -eh 3 -markup-rows -theme power -p "Power") || exit 0
 
 case $selected in
-  *Lock)
-    hyprlock || notify-send "Error" "Failed to lock screen" --urgency=critical
-    ;;
-  *Logout)
-    hyprctl dispatch exit || notify-send "Error" "Failed to logout" --urgency=critical
-    ;;
-  *Reboot)
-    systemctl reboot || notify-send "Error" "Failed to reboot" --urgency=critical
-    ;;
-  *Shutdown)
-    systemctl poweroff || notify-send "Error" "Failed to shutdown" --urgency=critical
-    ;;
-  *)
-    notify-send "Error" "Unknown option selected" --urgency=normal
-    ;;
+  *Lock)     loginctl lock-session ;;
+  *Logout)   hyprctl dispatch 'hl.dsp.exit()' ;;
+  *Reboot)   systemctl reboot ;;
+  *Shutdown) systemctl poweroff ;;
 esac

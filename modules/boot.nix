@@ -1,8 +1,8 @@
-{ ... }:
+_:
 {
   boot.loader = {
     systemd-boot = {
-      enable = true;
+      enable             = true;
       configurationLimit = 10;
     };
     efi.canTouchEfiVariables = true;

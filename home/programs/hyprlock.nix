@@ -1,25 +1,16 @@
-{ config, ... }:
+{ theme, ... }:
 
 let
-  theme = config.theme;
-  inherit (theme) hyprRgb;
+  c = theme.colors;
+  inherit (theme) hyprRgb hyprRgba;
 
-  mkLabel =
-    {
-      format,
-      size,
-      y,
-    }:
-    {
-      monitor = "";
-      text = ''cmd[update:1000] echo "$(date +"${format}")"'';
-      color = hyprRgb theme.colors.foreground;
-      font_size = size;
-      font_family = theme.fonts.monospace;
-      position = "0, ${toString y}";
-      halign = "center";
-      valign = "center";
-    };
+  label = attrs: {
+    monitor     = "";
+    halign      = "center";
+    valign      = "center";
+    font_family = theme.fonts.sansSerif;
+    color       = hyprRgb c.foreground;
+  } // attrs;
 in
 {
   programs.hyprlock = {
@@ -27,54 +18,86 @@ in
 
     settings = {
       general = {
-        hide_cursor = true;
+        hide_cursor        = true;
         ignore_empty_input = true;
-        immediate_render = true;
+        immediate_render   = true;
+      };
+
+      animations = {
+        enabled   = true;
+        bezier    = [ "easeOutQuint, 0.23, 1, 0.32, 1" ];
+        animation = [
+          "fadeIn, 1, 5, easeOutQuint"
+          "fadeOut, 1, 5, easeOutQuint"
+          "inputFieldDots, 1, 2, easeOutQuint"
+        ];
       };
 
       background = [
         {
-          path = "screenshot";
+          monitor     = "";
+          path        = "screenshot";
           blur_passes = 3;
-          blur_size = 7;
-          noise = 0.0117;
-          contrast = 0.8916;
-          brightness = 0.8172;
-          vibrancy = 0.1696;
-          vibrancy_darkness = 0.0;
+          blur_size   = 8;
+          brightness  = 0.6;
+          contrast    = 0.9;
+          vibrancy    = 0.17;
+          noise       = 0.0117;
         }
       ];
 
       label = [
-        (mkLabel {
-          format = "%H:%M";
-          size = 90;
-          y = 150;
+        (label {
+          text        = "$TIME";
+          font_family = theme.fonts.monospace;
+          font_size   = 110;
+          position    = "0, 190";
         })
-        (mkLabel {
-          format = "%A, %B %d";
-          size = 20;
-          y = 50;
+        (label {
+          text      = ''cmd[update:60000] date +"%A, %-d %B"'';
+          color     = hyprRgb c.primary;
+          font_size = 20;
+          position  = "0, 95";
+        })
+        (label {
+          text      = "$LAYOUT";
+          color     = hyprRgb c.comment;
+          font_size = 11;
+          position  = "0, -95";
+        })
+        (label {
+          text      = ''cmd[update:2000] playerctl metadata --format "󰎆   {{ artist }} - {{ title }}" 2>/dev/null'';
+          color     = hyprRgb c.green;
+          font_size = 13;
+          position  = "0, 40";
+          valign    = "bottom";
         })
       ];
 
       input-field = [
         {
-          monitor = "";
-          size = "300, 50";
-          outline_thickness = 2;
-          dots_size = 0.2;
-          dots_spacing = 0.35;
-          dots_center = true;
-          outer_color = hyprRgb theme.colors.primary;
-          inner_color = hyprRgb theme.colors.background;
-          font_color = hyprRgb theme.colors.foreground;
-          fade_on_empty = false;
-          placeholder_text = "Enter Password...";
-          hide_input = false;
-          position = "0, -100";
-          halign = "center";
-          valign = "center";
+          monitor           = "";
+          size              = "340, 54";
+          position          = "0, -40";
+          halign            = "center";
+          valign            = "center";
+          rounding          = -1;
+          outline_thickness = theme.border.width;
+          outer_color       = hyprRgb c.primary;
+          inner_color       = hyprRgba c.surface0 "ee";
+          font_color        = hyprRgb c.foreground;
+          font_family       = theme.fonts.sansSerif;
+          check_color       = hyprRgb c.green;
+          fail_color        = hyprRgb c.red;
+          capslock_color    = hyprRgb c.yellow;
+          dots_size         = 0.25;
+          dots_spacing      = 0.4;
+          dots_center       = true;
+          fade_on_empty     = false;
+          placeholder_text  = "<span foreground='##${builtins.substring 1 6 c.comment}'>Password…</span>";
+          fail_text         = "<i>$FAIL ($ATTEMPTS)</i>";
+          shadow_passes     = 2;
+          shadow_size       = 6;
         }
       ];
     };

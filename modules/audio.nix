@@ -1,10 +1,10 @@
-{ ... }:
+_:
 {
   services.pipewire = {
-    enable = true;
+    enable       = true;
     pulse.enable = true;
     alsa = {
-      enable = true;
+      enable       = true;
       support32Bit = true;
     };
   };

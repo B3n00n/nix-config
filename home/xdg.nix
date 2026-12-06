@@ -1,8 +1,6 @@
-{ config, lib, ... }:
+{ lib, vars, ... }:
 
 let
-  vars = config.system.variables;
-
   nvimMimeTypes = [
     "text/plain"
     "text/x-log"
@@ -36,8 +34,6 @@ let
     "video/x-msvideo"
   ];
 
-  pdfApp = "org.pwmt.zathura-pdf-mupdf.desktop";
-
   officeApps =
     lib.genAttrs [
       "application/msword"
@@ -57,38 +53,37 @@ let
     ] (_: [ "impress.desktop" ]);
 in
 {
-  xdg.userDirs = {
-    enable = true;
-    createDirectories = true;
+  xdg = {
+    userDirs = {
+      enable            = true;
+      createDirectories = true;
+    };
+
+    configFile."xfce4/helpers.rc".text = ''
+      TerminalEmulator=${vars.apps.terminal}
+    '';
+
+    mimeApps = {
+      enable              = true;
+      defaultApplications =
+        lib.genAttrs nvimMimeTypes (_: [ "nvim.desktop" ])
+        // lib.genAttrs mpvMimeTypes (_: [ "mpv.desktop" ])
+        // lib.genAttrs imvMimeTypes (_: [ "imv.desktop" ])
+        // officeApps
+        // { "application/pdf" = [ "org.pwmt.zathura-pdf-mupdf.desktop" ]; };
+    };
+
+    dataFile."applications/nvim.desktop".text = ''
+      [Desktop Entry]
+      Name=Neovim
+      GenericName=Text Editor
+      Comment=Edit text files
+      Exec=${vars.apps.terminal} nvim %F
+      Terminal=false
+      Type=Application
+      Icon=nvim
+      Categories=Utility;TextEditor;
+      MimeType=${lib.concatStringsSep ";" nvimMimeTypes};
+    '';
   };
-
-  xdg.configFile."xfce4/helpers.rc".text = ''
-    TerminalEmulator=${vars.apps.terminal}
-  '';
-
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications =
-      lib.genAttrs nvimMimeTypes (_: [ "nvim.desktop" ])
-      // lib.genAttrs mpvMimeTypes (_: [ "mpv.desktop" ])
-      // lib.genAttrs imvMimeTypes (_: [ "imv.desktop" ])
-      // officeApps
-      // {
-        "application/pdf" = [ pdfApp ];
-      };
-  };
-
-  # Custom launcher so GUI "Open With → Neovim" gets a usable editor.
-  xdg.dataFile."applications/nvim.desktop".text = ''
-    [Desktop Entry]
-    Name=Neovim
-    GenericName=Text Editor
-    Comment=Edit text files
-    Exec=${vars.apps.terminal} nvim %F
-    Terminal=false
-    Type=Application
-    Icon=nvim
-    Categories=Utility;TextEditor;
-    MimeType=${lib.concatStringsSep ";" nvimMimeTypes};
-  '';
 }

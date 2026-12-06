@@ -1,5 +1,5 @@
 {
-  description = "B3n00n's NixOS — Hyprland on NVIDIA";
+  description = "B3n00n's NixOS: Hyprland, Quickshell, one palette for everything";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
@@ -9,45 +9,38 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    spicetify-nix = {
-      url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     claude-code-nix = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "claude-code-nix/systems";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, claude-code-nix, ... }@inputs:
+  outputs = { nixpkgs, home-manager, ... }@inputs:
     let
-      system = "x86_64-linux";
-
-      vars = (nixpkgs.lib.evalModules {
-        modules = [ ./modules/variables.nix ];
-      }).config.system.variables;
+      vars = (nixpkgs.lib.evalModules { modules = [ ./variables.nix ]; }).config;
+      args = { inherit inputs vars; };
     in
     {
       nixosConfigurations.${vars.hostname} = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs; };
+        specialArgs = args;
 
         modules = [
           ./configuration.nix
 
-          { nixpkgs.overlays = [ (_: _: { inherit (claude-code-nix.packages.${system}) claude-code; }) ]; }
-
           home-manager.nixosModules.home-manager
           {
             home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "hm-backup";
-
+              useGlobalPkgs        = true;
+              useUserPackages      = true;
+              backupFileExtension  = "hm-backup";
+              extraSpecialArgs     = args;
               users.${vars.user.username} = import ./home/home.nix;
-
-              extraSpecialArgs = { inherit inputs; };
             };
           }
         ];

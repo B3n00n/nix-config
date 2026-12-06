@@ -1,6 +1,9 @@
-{ ... }:
+_:
 {
-  services.thermald.enable = true;
-
-  services.power-profiles-daemon.enable = true;
+  services = {
+    thermald.enable              = true;
+    power-profiles-daemon.enable = true;
+    upower.enable                = true;
+    speechd.enable               = false;
+  };
 }

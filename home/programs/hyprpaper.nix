@@ -1,24 +1,12 @@
-{ config, ... }:
-
-let
-  wallpaperPath = toString config.theme.wallpaper;
-in
+{ theme, ... }:
 {
   services.hyprpaper = {
     enable = true;
 
     settings = {
-      ipc = true;
-      splash = false;
-
-      preload = [ wallpaperPath ];
-
-      wallpaper = [
-        {
-          monitor = "";
-          path = wallpaperPath;
-        }
-      ];
+      ipc       = true;
+      splash    = false;
+      wallpaper = [ { monitor = ""; path = "${theme.wallpaper}"; } ];
     };
   };
 }
