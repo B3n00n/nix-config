@@ -17,7 +17,6 @@
       sansSerif = [ "Noto Sans" ];
       serif     = [ "Noto Serif" ];
       monospace = [ "JetBrains Mono" ];
-      emoji     = [ "Noto Color Emoji" ];
     };
   };
 }

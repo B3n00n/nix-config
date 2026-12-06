@@ -5,17 +5,18 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
 import qs.services
+import qs.widgets
 
 Scope {
     id: root
 
-    property bool brightness: false
-    property bool shown: false
-    property bool armed: false
+    property bool brightness
+    property bool shown
+    property bool armed
 
     readonly property real value: brightness ? BrightnessService.level : AudioService.volume
     readonly property bool muted: !brightness && AudioService.muted
-    readonly property color accent: brightness ? Theme.yellow : muted ? Theme.comment : Theme.lightCyan
+    readonly property color accent: brightness ? Theme.yellow : AudioService.accent
 
     function show(isBrightness) {
         if (!armed) return;
@@ -51,7 +52,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell:osd"
 
-        Rectangle {
+        Card {
             id: card
 
             anchors.horizontalCenter: parent.horizontalCenter
@@ -59,9 +60,6 @@ Scope {
             width: 300
             height: 58
             radius: height / 2
-            color: Theme.alpha(Theme.background, Style.surfaceOpacity)
-            border.width: 1
-            border.color: Theme.alpha(Theme.primary, 0.45)
             opacity: root.shown ? 1 : 0
             scale: root.shown ? 1 : 0.9
 
@@ -75,28 +73,17 @@ Scope {
                 anchors.rightMargin: 22
                 spacing: 14
 
-                Text {
+                Icon {
                     text: root.brightness ? Icons.brightness : AudioService.iconFor(root.value, root.muted)
                     color: root.accent
-                    font.family: Theme.iconFont
                     font.pixelSize: Style.iconLarge
                 }
 
-                Rectangle {
+                ProgressBar {
                     Layout.fillWidth: true
                     implicitHeight: 8
-                    radius: 4
-                    color: Theme.surface1
-
-                    Rectangle {
-                        width: parent.width * Math.min(1, root.value)
-                        height: parent.height
-                        radius: 4
-                        color: root.accent
-
-                        Behavior on width { NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: Style.fast } }
-                    }
+                    value: root.value
+                    accent: root.accent
                 }
 
                 Text {

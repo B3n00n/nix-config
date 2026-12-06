@@ -1,11 +1,11 @@
-{ lib, pkgs, spicePkgs, name }:
+{ lib, pkgs, name }:
 
 let
   defaults = {
     fonts = {
       monospace   = "JetBrains Mono";
       sansSerif   = "Noto Sans";
-      terminal    = "JetBrains Mono";
+      icons       = "Symbols Nerd Font";
       size.normal = 11;
     };
     border = { width = 2; radius = 10; };
@@ -16,7 +16,7 @@ let
     modules = [
       ./schema.nix
       { config = lib.mapAttrsRecursiveCond (set: !lib.isDerivation set) (_: lib.mkDefault) defaults; }
-      { config = import ./palettes/${name}.nix { inherit pkgs spicePkgs; }; }
+      { config = import ./palettes/${name}.nix { inherit pkgs; }; }
     ];
   };
 in

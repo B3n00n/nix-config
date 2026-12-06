@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.lock
 import qs.overlays
 
 ShellRoot {
@@ -10,6 +11,7 @@ ShellRoot {
         Bar {}
     }
 
+    Lock {}
     Osd {}
     Toasts {}
 }

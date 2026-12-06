@@ -22,7 +22,6 @@ Singleton {
 
     Timer {
         running: root.playing
-        interval: 1000
         repeat: true
         onTriggered: root.player.positionChanged()
     }

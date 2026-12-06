@@ -6,7 +6,7 @@ let
   str  = mkOption { type = types.str; };
   attr = options: mkOption { type = types.submodule { inherit options; }; };
 
-  palettes = map (lib.removeSuffix ".nix") (builtins.attrNames (builtins.readDir ./home/theme/palettes));
+  palettes = import ./home/theme/names.nix { inherit lib; };
 in
 {
   options = {

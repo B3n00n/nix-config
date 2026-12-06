@@ -1,4 +1,4 @@
-{ pkgs, spicePkgs }:
+{ pkgs }:
 {
   dark      = true;
   wallpaper = ../../../assets/wallpapers/tokyonight.jpg;
@@ -39,13 +39,9 @@
   apps = {
     neovim = {
       colorscheme = "tokyonight-night";
-      lualine     = "tokyonight";
       plugin      = pkgs.vimPlugins.tokyonight-nvim;
     };
-    spicetify = {
-      theme       = spicePkgs.themes.text;
-      colorScheme = "TokyoNight";
-    };
+    spicetify.colorScheme = "TokyoNight";
     vscode = {
       colorTheme = "Tokyo Night";
       extension  = pkgs.vscode-extensions.enkia.tokyo-night;

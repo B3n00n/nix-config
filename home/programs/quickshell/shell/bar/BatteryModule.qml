@@ -9,13 +9,13 @@ BarButton {
     id: root
 
     readonly property color levelColor: PowerService.charging || PowerService.full ? Theme.green
-        : PowerService.level <= 0.15 ? Theme.red
+        : PowerService.low ? Theme.red
         : PowerService.level <= 0.3 ? Theme.yellow : Theme.lightGreen
 
     visible: PowerService.present
     accent: levelColor
     icon: PowerService.icon
-    label: `${Math.round(PowerService.level * 100)}%`
+    label: Style.percent(PowerService.level)
     pane: Component { BatteryPane { accent: root.levelColor } }
 
     SequentialAnimation on opacity {

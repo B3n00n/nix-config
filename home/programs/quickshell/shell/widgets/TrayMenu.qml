@@ -42,15 +42,12 @@ PopupWindow {
         menu: root.current
     }
 
-    Rectangle {
+    Card {
         id: card
 
         width: 240
         height: list.implicitHeight + 12
         radius: Theme.radius + 2
-        color: Theme.alpha(Theme.background, Style.surfaceOpacity)
-        border.width: 1
-        border.color: Theme.alpha(Theme.primary, 0.45)
 
         ColumnLayout {
             id: list
@@ -89,7 +86,7 @@ PopupWindow {
                         visible: !entry.modelData.isSeparator
                         anchors.fill: parent
                         radius: Theme.radius
-                        color: area.containsMouse && entry.modelData.enabled ? Theme.alpha(Theme.primary, 0.18) : "transparent"
+                        color: area.containsMouse && entry.modelData.enabled ? Theme.alpha(Theme.primary, Style.highlight) : "transparent"
 
                         Behavior on color { ColorAnimation { duration: Style.fast } }
 
@@ -99,12 +96,11 @@ PopupWindow {
                             anchors.rightMargin: 10
                             spacing: 10
 
-                            Text {
+                            Icon {
                                 visible: entry.modelData.buttonType !== QsMenuButtonType.None
                                 text: entry.modelData.checkState === Qt.Checked ? Icons.check : ""
                                 Layout.preferredWidth: Style.iconSmall
                                 color: Theme.primary
-                                font.family: Theme.iconFont
                                 font.pixelSize: Style.iconSmall
                             }
 
@@ -123,11 +119,10 @@ PopupWindow {
                                 font.pixelSize: Style.fontLabel
                             }
 
-                            Text {
+                            Icon {
                                 visible: entry.modelData.hasChildren
                                 text: Icons.chevronRight
                                 color: Theme.comment
-                                font.family: Theme.iconFont
                                 font.pixelSize: Style.iconSmall
                             }
                         }

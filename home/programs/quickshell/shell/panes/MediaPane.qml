@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.config
 import qs.services
 import qs.widgets
@@ -12,31 +11,11 @@ RowLayout {
 
     spacing: Style.panePadding
 
-    ClippingRectangle {
-        implicitWidth: 104
-        implicitHeight: 104
+    AlbumArt {
+        size: 104
         radius: Theme.radius + 2
-        color: Theme.surface1
-
-        Text {
-            anchors.centerIn: parent
-            text: Icons.music
-            color: Theme.comment
-            font.family: Theme.iconFont
-            font.pixelSize: 40
-        }
-
-        Image {
-            anchors.fill: parent
-            source: root.player?.trackArtUrl ?? ""
-            sourceSize.width: 208
-            sourceSize.height: 208
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            opacity: status === Image.Ready ? 1 : 0
-
-            Behavior on opacity { NumberAnimation { duration: Style.slow } }
-        }
+        iconColor: Theme.comment
+        iconSize: 40
     }
 
     ColumnLayout {
@@ -75,21 +54,13 @@ RowLayout {
 
         Item { Layout.fillHeight: true }
 
-        Rectangle {
+        ProgressBar {
             Layout.fillWidth: true
             visible: root.player?.lengthSupported ?? false
             implicitHeight: 4
-            radius: 2
-            color: Theme.surface1
-
-            Rectangle {
-                width: parent.width * MediaService.progress
-                height: parent.height
-                radius: 2
-                color: Theme.green
-
-                Behavior on width { NumberAnimation { duration: 900 } }
-            }
+            value: MediaService.progress
+            accent: Theme.green
+            duration: 900
         }
 
         RowLayout {
@@ -104,15 +75,7 @@ RowLayout {
 
             Item { Layout.fillWidth: true }
 
-            IconButton { icon: Icons.prev; size: 30; onClicked: root.player.previous() }
-            IconButton {
-                icon: MediaService.playing ? Icons.pause : Icons.play
-                accent: Theme.green
-                filled: true
-                size: 36
-                onClicked: root.player.togglePlaying()
-            }
-            IconButton { icon: Icons.next; size: 30; onClicked: root.player.next() }
+            MediaControls { accent: Theme.green }
 
             Item { Layout.fillWidth: true }
 

@@ -1,4 +1,3 @@
-mkdir -p "$SCREENSHOT_DIR"
 file="$SCREENSHOT_DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
 
 geometry=$(slurp) || exit 0

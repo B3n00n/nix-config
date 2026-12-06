@@ -6,9 +6,9 @@ import qs.services
 import qs.widgets
 
 BarButton {
-    accent: AudioService.muted ? Theme.comment : Theme.lightCyan
+    accent: AudioService.accent
     icon: AudioService.icon
-    label: AudioService.muted ? "Muted" : `${Math.round(AudioService.volume * 100)}%`
+    label: AudioService.muted ? "Muted" : Style.percent(AudioService.volume)
     pane: Component { AudioPane {} }
 
     onClicked: mouse => mouse.button === Qt.RightButton

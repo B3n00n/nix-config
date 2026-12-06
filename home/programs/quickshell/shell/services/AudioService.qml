@@ -15,6 +15,7 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
     readonly property string icon: iconFor(volume, muted)
+    readonly property color accent: muted ? Theme.comment : Theme.lightCyan
 
     function iconFor(level, isMuted) {
         if (isMuted || level <= 0) return Icons.volumeMute;
@@ -22,6 +23,8 @@ Singleton {
     }
 
     function nodeName(node) { return node.description || node.nickname || node.name; }
+
+    function nodeIcon(node) { return nodeName(node).toLowerCase().match(/head|buds|airpod/) ? Icons.headphones : Icons.speaker; }
 
     function setVolume(node, level) {
         if (node?.audio) node.audio.volume = Math.max(0, Math.min(1, level));

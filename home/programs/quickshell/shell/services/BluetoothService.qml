@@ -26,7 +26,7 @@ Singleton {
 
     function deviceStatus(device) {
         if (device.connected)
-            return device.batteryAvailable ? `Connected · ${Math.round(device.battery * 100)}%` : "Connected";
+            return device.batteryAvailable ? `Connected · ${Style.percent(device.battery)}` : "Connected";
         return device.state === BluetoothDeviceState.Connecting ? "Connecting…" : "Paired";
     }
 }

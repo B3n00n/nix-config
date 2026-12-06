@@ -18,10 +18,8 @@ Item {
     function workspace(id) { return live.find(w => w.id === id) ?? null; }
 
     function appIcons(ws) {
-        const seen = new Set();
-        return (ws?.toplevels.values ?? [])
-            .map(t => t.wayland?.appId ?? t.lastIpcObject?.class ?? "")
-            .filter(id => id && !seen.has(id) && seen.add(id))
+        const ids = (ws?.toplevels.values ?? []).map(t => t.wayland?.appId ?? t.lastIpcObject?.class ?? "").filter(id => id);
+        return [...new Set(ids)]
             .slice(0, 3)
             .map(id => Quickshell.iconPath(DesktopEntries.heuristicLookup(id)?.icon ?? id, "application-x-executable"));
     }

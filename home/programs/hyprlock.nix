@@ -66,7 +66,7 @@ in
           position  = "0, -95";
         })
         (label {
-          text      = ''cmd[update:2000] playerctl metadata --format "󰎆   {{ artist }} - {{ title }}" 2>/dev/null'';
+          text      = ''cmd[update:2000] playerctl metadata --format "󰎆   \{{ artist }} - \{{ title }}" 2>/dev/null'';
           color     = hyprRgb c.green;
           font_size = 13;
           position  = "0, 40";
@@ -94,7 +94,7 @@ in
           dots_spacing      = 0.4;
           dots_center       = true;
           fade_on_empty     = false;
-          placeholder_text  = "<span foreground='##${builtins.substring 1 6 c.comment}'>Password…</span>";
+          placeholder_text  = "<span foreground='#${c.comment}'>Password…</span>";
           fail_text         = "<i>$FAIL ($ATTEMPTS)</i>";
           shadow_passes     = 2;
           shadow_size       = 6;

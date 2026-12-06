@@ -6,7 +6,7 @@ let
     text = builtins.readFile ./scripts/${name}.sh;
   };
 
-  palettes = map (lib.removeSuffix ".nix") (builtins.attrNames (builtins.readDir ./theme/palettes));
+  palettes = import ./theme/names.nix { inherit lib; };
 in
 {
   home.packages = with pkgs; [
@@ -14,13 +14,12 @@ in
       SCREENSHOT_DIR = config.xdg.userDirs.pictures;
     })
 
-    (script "power-menu" [ rofi hyprland systemd libnotify ] { })
+    (script "power-menu" [ rofi hyprland systemd ] { })
 
     (script "theme-switcher" [ rofi libnotify gnused ] {
       FLAKE         = "/etc/nixos";
       THEMES        = lib.concatStringsSep " " palettes;
       CURRENT_THEME = vars.theme;
-      TERMINAL      = vars.apps.terminal;
     })
   ];
 }

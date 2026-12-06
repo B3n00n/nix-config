@@ -11,7 +11,7 @@ Rectangle {
     id: root
 
     required property var entry
-    property bool compact: false
+    property bool compact
 
     readonly property Notification notification: entry.notification
     readonly property color accent: notification?.urgency === NotificationUrgency.Critical ? Theme.red
@@ -27,7 +27,6 @@ Rectangle {
         return Qt.formatTime(entry.received, "HH:mm");
     }
 
-    implicitWidth: 360
     implicitHeight: content.implicitHeight + (compact ? 20 : 28)
     radius: Theme.radius + (compact ? 0 : 4)
     color: compact ? Theme.alpha(Theme.surface0, area.containsMouse ? 0.9 : Style.fill)
@@ -73,14 +72,12 @@ Rectangle {
                 anchors.fill: parent
                 visible: image.status !== Image.Ready
                 radius: Theme.radius
-                color: Theme.alpha(root.accent, 0.18)
+                color: Theme.alpha(root.accent, Style.highlight)
 
-                Text {
+                Icon {
                     anchors.centerIn: parent
                     text: Icons.bell
                     color: root.accent
-                    font.family: Theme.iconFont
-                    font.pixelSize: Style.iconMedium
                 }
             }
 
@@ -119,10 +116,9 @@ Rectangle {
                     font.weight: Font.DemiBold
                 }
 
-                Text {
+                Icon {
                     text: Icons.close
                     color: close.containsMouse ? Theme.red : Theme.comment
-                    font.family: Theme.iconFont
                     font.pixelSize: Style.iconSmall
 
                     MouseArea {

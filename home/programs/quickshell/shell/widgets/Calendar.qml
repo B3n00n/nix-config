@@ -7,7 +7,7 @@ ColumnLayout {
     id: root
 
     required property date today
-    property int offset: 0
+    property int offset
     readonly property date month: new Date(today.getFullYear(), today.getMonth() + offset, 1)
     readonly property var days: {
         const lead = month.getDay();
@@ -78,7 +78,7 @@ ColumnLayout {
                 width: root.cell
                 height: 32
                 radius: Theme.radius
-                color: modelData.isToday ? Theme.primary : day.containsMouse ? Theme.alpha(Theme.surface1, 0.7) : "transparent"
+                color: modelData.isToday ? Theme.primary : day.containsMouse ? Theme.alpha(Theme.surface1, Style.fill) : "transparent"
 
                 Text {
                     anchors.centerIn: parent

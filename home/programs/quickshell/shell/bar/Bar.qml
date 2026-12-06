@@ -1,8 +1,8 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.config
-import qs.widgets
 
 PanelWindow {
     id: bar
@@ -16,8 +16,12 @@ PanelWindow {
         right: true
     }
     implicitHeight: Style.barHeight
-    color: Theme.alpha(Theme.background, 0.95)
+    color: Theme.alpha(Theme.background, Style.surfaceOpacity)
     WlrLayershell.namespace: "quickshell:bar"
+
+    component Section: RowLayout {
+        spacing: Style.gap
+    }
 
     Section {
         anchors.left: parent.left

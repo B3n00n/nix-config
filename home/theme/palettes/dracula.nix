@@ -1,12 +1,9 @@
-{ pkgs, spicePkgs }:
+{ pkgs }:
 {
   dark      = true;
   wallpaper = ../../../assets/wallpapers/dracula.jpg;
 
-  fonts = {
-    monospace = "Fira Code";
-    terminal  = "Fira Code";
-  };
+  fonts.monospace = "Fira Code";
 
   colors = {
     background   = "#282a36";
@@ -44,13 +41,9 @@
   apps = {
     neovim = {
       colorscheme = "dracula";
-      lualine     = "dracula";
       plugin      = pkgs.vimPlugins.dracula-nvim;
     };
-    spicetify = {
-      theme       = spicePkgs.themes.text;
-      colorScheme = "Dracula";
-    };
+    spicetify.colorScheme = "Dracula";
     vscode = {
       colorTheme = "Dracula Theme";
       extension  = pkgs.vscode-extensions.dracula-theme.theme-dracula;

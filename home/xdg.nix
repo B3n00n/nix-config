@@ -1,56 +1,13 @@
 { lib, vars, ... }:
 
 let
+  assoc = desktop: types: lib.genAttrs types (_: [ desktop ]);
+
   nvimMimeTypes = [
     "text/plain"
     "text/x-log"
     "application/x-shellscript"
   ];
-
-  imvMimeTypes = [
-    "image/png"
-    "image/jpeg"
-    "image/gif"
-    "image/webp"
-    "image/bmp"
-    "image/tiff"
-    "image/svg+xml"
-  ];
-
-  mpvMimeTypes = [
-    "audio/mpeg"
-    "audio/wav"
-    "audio/x-wav"
-    "audio/flac"
-    "audio/ogg"
-    "audio/mp4"
-    "audio/aac"
-    "audio/opus"
-    "audio/webm"
-    "video/mp4"
-    "video/x-matroska"
-    "video/webm"
-    "video/quicktime"
-    "video/x-msvideo"
-  ];
-
-  officeApps =
-    lib.genAttrs [
-      "application/msword"
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      "application/vnd.oasis.opendocument.text"
-      "application/rtf"
-    ] (_: [ "writer.desktop" ])
-    // lib.genAttrs [
-      "application/vnd.ms-excel"
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      "application/vnd.oasis.opendocument.spreadsheet"
-    ] (_: [ "calc.desktop" ])
-    // lib.genAttrs [
-      "application/vnd.ms-powerpoint"
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      "application/vnd.oasis.opendocument.presentation"
-    ] (_: [ "impress.desktop" ]);
 in
 {
   xdg = {
@@ -66,11 +23,49 @@ in
     mimeApps = {
       enable              = true;
       defaultApplications =
-        lib.genAttrs nvimMimeTypes (_: [ "nvim.desktop" ])
-        // lib.genAttrs mpvMimeTypes (_: [ "mpv.desktop" ])
-        // lib.genAttrs imvMimeTypes (_: [ "imv.desktop" ])
-        // officeApps
-        // { "application/pdf" = [ "org.pwmt.zathura-pdf-mupdf.desktop" ]; };
+        assoc "nvim.desktop" nvimMimeTypes
+        // assoc "imv.desktop" [
+          "image/png"
+          "image/jpeg"
+          "image/gif"
+          "image/webp"
+          "image/bmp"
+          "image/tiff"
+          "image/svg+xml"
+        ]
+        // assoc "mpv.desktop" [
+          "audio/mpeg"
+          "audio/wav"
+          "audio/x-wav"
+          "audio/flac"
+          "audio/ogg"
+          "audio/mp4"
+          "audio/aac"
+          "audio/opus"
+          "audio/webm"
+          "video/mp4"
+          "video/x-matroska"
+          "video/webm"
+          "video/quicktime"
+          "video/x-msvideo"
+        ]
+        // assoc "writer.desktop" [
+          "application/msword"
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          "application/vnd.oasis.opendocument.text"
+          "application/rtf"
+        ]
+        // assoc "calc.desktop" [
+          "application/vnd.ms-excel"
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          "application/vnd.oasis.opendocument.spreadsheet"
+        ]
+        // assoc "impress.desktop" [
+          "application/vnd.ms-powerpoint"
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          "application/vnd.oasis.opendocument.presentation"
+        ]
+        // assoc "org.pwmt.zathura-pdf-mupdf.desktop" [ "application/pdf" ];
     };
 
     dataFile."applications/nvim.desktop".text = ''

@@ -5,10 +5,10 @@ import qs.config
 Rectangle {
     id: root
 
-    property string icon: ""
-    property string title: ""
-    property string subtitle: ""
-    property bool selected: false
+    property string icon
+    property string title
+    property string subtitle
+    property bool selected
     property color accent: Theme.primary
 
     signal clicked()
@@ -16,7 +16,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: subtitle !== "" ? 46 : 36
     radius: Theme.radius
-    color: selected ? Theme.alpha(accent, 0.18) : area.containsMouse ? Theme.alpha(Theme.surface1, Style.fill) : "transparent"
+    color: selected ? Theme.alpha(accent, Style.highlight) : area.containsMouse ? Theme.alpha(Theme.surface1, Style.fill) : "transparent"
     border.width: selected ? 1 : 0
     border.color: Theme.alpha(accent, 0.6)
 
@@ -28,12 +28,10 @@ Rectangle {
         anchors.rightMargin: 10
         spacing: 10
 
-        Text {
+        Icon {
             visible: root.icon !== ""
             text: root.icon
             color: root.selected ? root.accent : Theme.comment
-            font.family: Theme.iconFont
-            font.pixelSize: Style.iconMedium
         }
 
         ColumnLayout {
@@ -61,12 +59,11 @@ Rectangle {
             }
         }
 
-        Text {
+        Icon {
             visible: root.selected
             text: Icons.check
             color: root.accent
-            font.family: Theme.iconFont
-            font.pixelSize: Style.fontLabel
+            font.pixelSize: Style.iconSmall
         }
     }
 

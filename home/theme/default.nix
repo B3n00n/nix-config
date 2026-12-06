@@ -1,11 +1,4 @@
-{ lib, pkgs, inputs, vars, ... }:
-
-let
-  spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in
+{ lib, pkgs, vars, ... }:
 {
-  _module.args = {
-    inherit spicePkgs;
-    theme = import ./resolve.nix { inherit lib pkgs spicePkgs; name = vars.theme; };
-  };
+  _module.args.theme = import ./resolve.nix { inherit lib pkgs; name = vars.theme; };
 }

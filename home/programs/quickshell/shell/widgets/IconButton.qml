@@ -4,9 +4,9 @@ import qs.config
 Rectangle {
     id: root
 
-    property string icon: ""
+    property string icon
     property color accent: Theme.primary
-    property bool filled: false
+    property bool filled
     property int size: 32
 
     signal clicked()
@@ -20,11 +20,10 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Style.fast } }
     Behavior on scale { NumberAnimation { duration: Style.fast } }
 
-    Text {
+    Icon {
         anchors.centerIn: parent
         text: root.icon
         color: root.filled ? Theme.background : Theme.foreground
-        font.family: Theme.iconFont
         font.pixelSize: Math.round(root.size * 0.5)
     }
 

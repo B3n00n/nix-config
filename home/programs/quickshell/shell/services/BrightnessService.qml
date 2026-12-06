@@ -2,11 +2,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
 
-    property string device: ""
+    property string device
     property real maximum: 1
     property real level: -1
 
@@ -14,7 +15,7 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", "for d in /sys/class/backlight/*; do [ -e \"$d\" ] && echo \"$d $(cat $d/max_brightness)\"; break; done"]
+        command: Programs.backlight
         stdout: StdioCollector {
             onStreamFinished: {
                 const [path, max] = text.trim().split(" ");

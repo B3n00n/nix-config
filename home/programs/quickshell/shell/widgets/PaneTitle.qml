@@ -5,8 +5,9 @@ import qs.config
 RowLayout {
     id: root
 
-    property string icon: ""
-    property string title: ""
+    property string icon
+    property string title
+    property string value
     property color accent: Theme.primary
     default property alias trailing: slot.data
 
@@ -17,14 +18,12 @@ RowLayout {
         implicitWidth: 32
         implicitHeight: 32
         radius: Theme.radius
-        color: Theme.alpha(root.accent, 0.18)
+        color: Theme.alpha(root.accent, Style.highlight)
 
-        Text {
+        Icon {
             anchors.centerIn: parent
             text: root.icon
             color: root.accent
-            font.family: Theme.iconFont
-            font.pixelSize: Style.iconMedium
         }
     }
 
@@ -34,6 +33,15 @@ RowLayout {
         color: Theme.foreground
         elide: Text.ElideRight
         font.family: Theme.sans
+        font.pixelSize: Style.fontTitle
+        font.weight: Font.Bold
+    }
+
+    Text {
+        visible: root.value !== ""
+        text: root.value
+        color: root.accent
+        font.family: Theme.mono
         font.pixelSize: Style.fontTitle
         font.weight: Font.Bold
     }

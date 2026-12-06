@@ -1,19 +1,10 @@
-{ pkgs, theme, ... }:
+{ lib, pkgs, theme, ... }:
 
 let
   dotnetHost = "${pkgs.dotnet-aspnetcore_10}/share/dotnet/dotnet";
 
-  dotnetExtensions =
-    (with pkgs.vscode-extensions.ms-dotnettools; [
-      vscode-dotnet-runtime
-      csharp
-      vscodeintellicode-csharp
-      csdevkit
-    ])
-    ++ [ pkgs.vscode-extensions.visualstudiotoolsforunity.vstuc ];
-
   generatedDirs = [ "**/.direnv" "**/target" "**/result" "**/Library" "**/Temp" "**/obj" ];
-  excluded      = builtins.listToAttrs (map (glob: { name = glob; value = true; }) generatedDirs);
+  excluded      = lib.genAttrs generatedDirs (_: true);
 in
 {
   programs.vscode = {
@@ -21,23 +12,27 @@ in
     mutableExtensionsDir = false;
 
     profiles.default = {
-      extensions = [
+      extensions = with pkgs.vscode-extensions; [
         theme.apps.vscode.extension
 
-        pkgs.vscode-extensions.vscode-icons-team.vscode-icons
-        pkgs.vscode-extensions.jnoortheen.nix-ide
-        pkgs.vscode-extensions.rust-lang.rust-analyzer
-        pkgs.vscode-extensions.mkhl.direnv
-      ]
-      ++ dotnetExtensions;
+        vscode-icons-team.vscode-icons
+        jnoortheen.nix-ide
+        rust-lang.rust-analyzer
+        mkhl.direnv
+
+        ms-dotnettools.vscode-dotnet-runtime
+        ms-dotnettools.csharp
+        ms-dotnettools.vscodeintellicode-csharp
+        ms-dotnettools.csdevkit
+        visualstudiotoolsforunity.vstuc
+      ];
 
       userSettings = {
         "workbench.colorTheme" = theme.apps.vscode.colorTheme;
         "workbench.iconTheme"  = "vscode-icons";
 
-        "editor.fontFamily"              = "'${theme.fonts.monospace}', monospace";
-        "editor.fontSize"                = theme.fonts.size.normal + 2;
-        "terminal.integrated.fontFamily" = "'${theme.fonts.terminal}'";
+        "editor.fontFamily" = "'${theme.fonts.monospace}', monospace";
+        "editor.fontSize"   = theme.fonts.size.normal + 2;
 
         "editor.formatOnSave" = true;
         "editor.tabSize"      = 2;
@@ -52,8 +47,6 @@ in
         "dotnetAcquisitionExtension.sharedExistingDotnetPath" = dotnetHost;
 
         "nix.enableLanguageServer" = true;
-        "nix.serverPath"           = "nixd";
-        "nix.formatterPath"        = "nixfmt";
       };
     };
   };

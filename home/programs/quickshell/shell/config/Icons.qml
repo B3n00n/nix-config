@@ -35,6 +35,9 @@ Singleton {
     readonly property string performance: g(0xF04C5)
 
     readonly property string power: g(0xF0425)
+    readonly property string restart: g(0xF0709)
+    readonly property string sleep: g(0xF0904)
+    readonly property string capsLock: g(0xF0632)
     readonly property string brightness: g(0xF00E0)
 
     readonly property string music: g(0xF0386)

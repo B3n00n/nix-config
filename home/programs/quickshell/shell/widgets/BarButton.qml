@@ -6,12 +6,12 @@ Item {
     id: root
 
     property color accent: Theme.primary
-    property string icon: ""
-    property string label: ""
-    property bool bold: false
-    property int badge: 0
+    property string icon
+    property string label
+    property bool bold
+    property int badge
     property bool showLeading: true
-    property Component pane: null
+    property Component pane
     default property alias leading: slot.data
     readonly property bool hovered: hover.hovered
     readonly property bool open: popup.open
@@ -28,7 +28,6 @@ Item {
         anchors.fill: parent
         radius: Theme.radius
         color: lit ? Theme.alpha(root.accent, Style.tint) : Theme.alpha(Theme.surface0, Style.fill)
-        border.width: 1
         border.color: lit ? Theme.alpha(root.accent, 0.35) : "transparent"
 
         Behavior on color { ColorAnimation { duration: Style.slow } }
@@ -45,11 +44,10 @@ Item {
             visible: root.showLeading && children.length > 0
         }
 
-        Text {
+        Icon {
             visible: root.icon !== ""
             text: root.icon
             color: root.accent
-            font.family: Theme.iconFont
             font.pixelSize: Style.iconSmall
         }
 

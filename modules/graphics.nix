@@ -3,9 +3,8 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
-    modesetting.enable = true;
-    open               = true;
-    nvidiaSettings     = false;
+    open           = true;
+    nvidiaSettings = false;
 
     powerManagement = {
       enable      = true;

@@ -6,7 +6,7 @@ Canvas {
 
     property var values: []
     property color accent: Theme.primary
-    property int capacity: 45
+    required property int capacity
 
     implicitWidth: Style.paneWidth
     implicitHeight: 64

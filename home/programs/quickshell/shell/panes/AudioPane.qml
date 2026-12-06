@@ -7,57 +7,57 @@ import qs.services
 import qs.widgets
 
 Pane {
+    component VolumeRow: RowLayout {
+        id: row
+
+        required property PwNode node
+        required property string icon
+        required property color accent
+        required property bool muted
+        required property real volume
+
+        Layout.fillWidth: true
+        spacing: 12
+
+        IconButton {
+            icon: row.icon
+            accent: row.accent
+            filled: !row.muted
+            onClicked: AudioService.toggleMute(row.node)
+        }
+
+        Slider {
+            Layout.fillWidth: true
+            accent: row.muted ? Theme.comment : row.accent
+            value: row.volume
+            onMoved: v => AudioService.setVolume(row.node, v)
+        }
+    }
+
     width: 320
 
     PaneTitle {
         icon: AudioService.icon
         title: "Sound"
+        value: Style.percent(AudioService.volume)
         accent: Theme.lightCyan
-
-        Text {
-            text: `${Math.round(AudioService.volume * 100)}%`
-            color: Theme.lightCyan
-            font.family: Theme.mono
-            font.pixelSize: Style.fontTitle
-            font.weight: Font.Bold
-        }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 12
-
-        IconButton {
-            icon: AudioService.icon
-            accent: Theme.lightCyan
-            filled: !AudioService.muted
-            onClicked: AudioService.toggleMute(AudioService.sink)
-        }
-        Slider {
-            Layout.fillWidth: true
-            accent: AudioService.muted ? Theme.comment : Theme.lightCyan
-            value: AudioService.volume
-            onMoved: v => AudioService.setVolume(AudioService.sink, v)
-        }
+    VolumeRow {
+        node: AudioService.sink
+        icon: AudioService.icon
+        accent: Theme.lightCyan
+        muted: AudioService.muted
+        volume: AudioService.volume
     }
 
-    RowLayout {
-        Layout.fillWidth: true
+    VolumeRow {
         visible: AudioService.source !== null
-        spacing: 12
-
-        IconButton {
-            icon: AudioService.micMuted ? Icons.micOff : Icons.mic
-            accent: Theme.purple
-            filled: !AudioService.micMuted
-            onClicked: AudioService.toggleMute(AudioService.source)
-        }
-        Slider {
-            Layout.fillWidth: true
-            accent: AudioService.micMuted ? Theme.comment : Theme.purple
-            value: AudioService.micVolume
-            onMoved: v => AudioService.setVolume(AudioService.source, v)
-        }
+        node: AudioService.source
+        icon: AudioService.micMuted ? Icons.micOff : Icons.mic
+        accent: Theme.purple
+        muted: AudioService.micMuted
+        volume: AudioService.micVolume
     }
 
     SectionLabel { text: "Output" }
@@ -69,7 +69,7 @@ Pane {
             required property PwNode modelData
             readonly property string name: AudioService.nodeName(modelData)
 
-            icon: name.toLowerCase().match(/head|buds|airpod/) ? Icons.headphones : Icons.speaker
+            icon: AudioService.nodeIcon(modelData)
             title: name
             selected: modelData === AudioService.sink
             accent: Theme.lightCyan

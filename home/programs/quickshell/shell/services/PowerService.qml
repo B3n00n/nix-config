@@ -8,16 +8,14 @@ Singleton {
     id: root
 
     readonly property UPowerDevice device: UPower.displayDevice
-    readonly property bool present: device?.isLaptopBattery ?? false
-    readonly property real level: {
-        const p = device?.percentage ?? 0;
-        return p > 1 ? p / 100 : p;
-    }
-    readonly property bool charging: device?.state === UPowerDeviceState.Charging
-    readonly property bool full: device?.state === UPowerDeviceState.FullyCharged
-        || device?.state === UPowerDeviceState.PendingCharge
+    readonly property bool present: device.isLaptopBattery
+    readonly property real level: device.percentage
+    readonly property bool charging: device.state === UPowerDeviceState.Charging
+    readonly property bool full: device.state === UPowerDeviceState.FullyCharged
+        || device.state === UPowerDeviceState.PendingCharge
     readonly property bool onBattery: UPower.onBattery
-    readonly property bool critical: level <= 0.15 && !charging && onBattery
+    readonly property bool low: level <= 0.15
+    readonly property bool critical: low && !charging && onBattery
 
     readonly property string icon: charging ? Icons.batteryCharging
         : !onBattery && full ? Icons.plugged
@@ -26,8 +24,8 @@ Singleton {
         ? join("Charging", duration(device.timeToFull), "until full")
         : full ? "Fully charged"
         : !onBattery ? "Plugged in"
-        : join("On battery", duration(device?.timeToEmpty), "remaining")
-    readonly property string health: device?.healthSupported ? `${Math.round(device.healthPercentage)}%` : ""
+        : join("On battery", duration(device.timeToEmpty), "remaining")
+    readonly property string health: device.healthSupported ? `${Math.round(device.healthPercentage)}%` : ""
 
     readonly property var profiles: [
         { profile: PowerProfile.PowerSaver, icon: Icons.saver, name: "Saver" },

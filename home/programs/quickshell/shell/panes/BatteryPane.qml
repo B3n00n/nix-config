@@ -15,33 +15,15 @@ Pane {
     PaneTitle {
         icon: PowerService.icon
         title: "Battery"
+        value: Style.percent(PowerService.level)
         accent: root.accent
-
-        Text {
-            text: `${Math.round(PowerService.level * 100)}%`
-            color: root.accent
-            font.family: Theme.mono
-            font.pixelSize: Style.fontTitle
-            font.weight: Font.Bold
-        }
     }
 
-    Rectangle {
+    ProgressBar {
         Layout.fillWidth: true
         implicitHeight: 10
-        radius: 5
-        color: Theme.surface1
-
-        Rectangle {
-            width: parent.width * PowerService.level
-            height: parent.height
-            radius: 5
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Theme.alpha(root.accent, 0.6) }
-                GradientStop { position: 1; color: root.accent }
-            }
-        }
+        value: PowerService.level
+        accent: root.accent
     }
 
     Text {
@@ -70,7 +52,7 @@ Pane {
                 implicitHeight: 56
                 radius: Theme.radius
                 color: active ? Theme.alpha(Theme.primary, 0.22)
-                     : mode.containsMouse ? Theme.alpha(Theme.surface1, 0.7) : Theme.alpha(Theme.surface0, Style.fill)
+                     : mode.containsMouse ? Theme.alpha(Theme.surface1, Style.fill) : Theme.alpha(Theme.surface0, Style.fill)
                 border.width: active ? 1 : 0
                 border.color: Theme.primary
 
@@ -80,11 +62,10 @@ Pane {
                     anchors.centerIn: parent
                     spacing: 2
 
-                    Text {
+                    Icon {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: option.modelData.icon
                         color: option.active ? Theme.primary : Theme.foreground
-                        font.family: Theme.iconFont
                         font.pixelSize: Style.iconMedium + 2
                     }
                     Text {

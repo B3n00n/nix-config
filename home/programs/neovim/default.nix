@@ -27,8 +27,6 @@
       cmp-nvim-lsp
       cmp-buffer
       cmp-path
-      luasnip
-      cmp_luasnip
 
       gitsigns-nvim
       nvim-autopairs
@@ -38,9 +36,8 @@
     initLua = ''
       vim.o.background = "${if theme.dark then "dark" else "light"}"
       vim.cmd.colorscheme("${theme.apps.neovim.colorscheme}")
-      vim.g.lualine_theme = "${theme.apps.neovim.lualine}"
     '' + builtins.readFile ./init.lua;
 
-    extraPackages = with pkgs; [ ripgrep fd ];
+    extraPackages = [ pkgs.ripgrep ];
   };
 }

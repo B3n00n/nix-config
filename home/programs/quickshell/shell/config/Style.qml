@@ -19,6 +19,7 @@ Singleton {
     readonly property int fontLabel: 13
     readonly property int fontTitle: 15
     readonly property int fontDisplay: 38
+    readonly property int fontClock: 96
 
     readonly property int iconSmall: 14
     readonly property int iconMedium: 16
@@ -26,9 +27,13 @@ Singleton {
 
     readonly property real fill: 0.6
     readonly property real tint: 0.15
+    readonly property real highlight: 0.18
     readonly property real surfaceOpacity: 0.94
 
     readonly property int fast: 150
     readonly property int normal: 220
     readonly property int slow: 320
+    readonly property int gentle: 600
+
+    function percent(value) { return `${Math.round(value * 100)}%`; }
 }

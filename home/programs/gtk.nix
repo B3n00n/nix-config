@@ -3,10 +3,7 @@
 let
   c = theme.colors;
 
-  extraConfig = {
-    gtk-application-prefer-dark-theme = theme.dark;
-    gtk-decoration-layout             = "menu:close";
-  };
+  extraConfig.gtk-decoration-layout = "menu:close";
 
   gtk3Css = theme.cssDefineColors {
     theme_bg_color          = c.background;
@@ -24,8 +21,6 @@ let
   };
 
   gtk4Css = theme.cssDefineColors {
-    theme_bg_color     = c.background;
-    theme_fg_color     = c.foreground;
     accent_bg_color    = c.primary;
     accent_fg_color    = c.background;
     window_bg_color    = c.background;
@@ -52,7 +47,8 @@ let
 in
 {
   gtk = {
-    enable = true;
+    enable      = true;
+    colorScheme = if theme.dark then "dark" else "light";
 
     theme = {
       name    = theme.apps.gtk.themeName;
@@ -78,8 +74,6 @@ in
     gtk.enable        = true;
     hyprcursor.enable = true;
   };
-
-  dconf.settings."org/gnome/desktop/interface".color-scheme = if theme.dark then "prefer-dark" else "default";
 
   qt = {
     enable             = true;

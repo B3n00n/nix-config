@@ -8,7 +8,7 @@ import qs.widgets
 BarButton {
     accent: StatsService.cpu > 0.85 ? Theme.red : Theme.lightCyan
     icon: Icons.cpu
-    label: `${Math.round(StatsService.cpu * 100)}%`
+    label: Style.percent(StatsService.cpu)
     pane: Component { StatsPane {} }
 
     onClicked: Quickshell.execDetached(Programs.systemMonitor)

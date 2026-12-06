@@ -6,7 +6,6 @@ vim.opt.expandtab = true
 vim.opt.smartindent = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
-vim.opt.termguicolors = true
 vim.opt.cursorline = true
 vim.opt.clipboard = 'unnamedplus'
 vim.opt.swapfile = false
@@ -21,31 +20,16 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 require('nvim-tree').setup({
-  sort_by = "case_sensitive",
-  view = { width = 35, side = "left" },
-  renderer = {
-    group_empty = true,
-    icons = {
-      show = { file = true, folder = true, folder_arrow = true, git = true },
-    },
-  },
-  filters = { dotfiles = false },
-  git = { enable = true, ignore = false },
+  sort = { sorter = "case_sensitive" },
+  view = { width = 35 },
+  renderer = { group_empty = true },
+  filters = { git_ignored = false },
 })
 
 require('lualine').setup({
   options = {
-    theme = vim.g.lualine_theme,
     component_separators = '|',
     section_separators = { left = '█', right = '█' },
-  },
-  sections = {
-    lualine_a = { 'mode' },
-    lualine_b = { 'branch', 'diff', 'diagnostics' },
-    lualine_c = { 'filename' },
-    lualine_x = { 'encoding', 'fileformat', 'filetype' },
-    lualine_y = { 'progress' },
-    lualine_z = { 'location' },
   },
 })
 
@@ -57,7 +41,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 require('telescope').setup({
   defaults = {
-    file_ignore_patterns = { "node_modules", ".git/" },
+    file_ignore_patterns = { "node_modules" },
     mappings = {
       i = {
         ["<C-j>"] = "move_selection_next",
@@ -77,12 +61,8 @@ vim.api.nvim_create_autocmd("CursorHold", {
 })
 
 local cmp = require('cmp')
-local luasnip = require('luasnip')
 
 cmp.setup({
-  snippet = {
-    expand = function(args) luasnip.lsp_expand(args.body) end,
-  },
   mapping = cmp.mapping.preset.insert({
     ['<C-b>'] = cmp.mapping.scroll_docs(-4),
     ['<C-f>'] = cmp.mapping.scroll_docs(4),
@@ -98,27 +78,18 @@ cmp.setup({
   }),
   sources = cmp.config.sources({
     { name = 'nvim_lsp' },
-    { name = 'luasnip' },
     { name = 'buffer' },
     { name = 'path' },
   }),
 })
 
-require('gitsigns').setup({
-  signs = {
-    add = { text = '│' },
-    change = { text = '│' },
-    delete = { text = '_' },
-    topdelete = { text = '‾' },
-    changedelete = { text = '~' },
-  },
-})
+require('gitsigns').setup()
 
 require('nvim-autopairs').setup()
 
 require('ibl').setup({
   indent = { char = "│" },
-  scope = { enabled = true, show_start = true, show_end = false },
+  scope = { show_end = false },
 })
 
 local keymap = vim.keymap.set
@@ -158,11 +129,9 @@ keymap('i', '<C-z>',   '<C-o>u', opts)
 keymap('n', '<C-S-z>', '<C-r>', opts)
 keymap('i', '<C-S-z>', '<C-o><C-r>', opts)
 
-for _, lhs in ipairs({ '<C-/>', '<C-_>' }) do
-  keymap('n', lhs, 'gcc', { remap = true })
-  keymap('i', lhs, '<Esc>gcca', { remap = true })
-  keymap('v', lhs, 'gc', { remap = true })
-end
+keymap('n', '<C-/>', 'gcc',       { remap = true })
+keymap('i', '<C-/>', '<Esc>gcca', { remap = true })
+keymap('v', '<C-/>', 'gc',        { remap = true })
 
 keymap('n', '<C-x>', 'dd', opts)
 keymap('i', '<C-x>', '<Esc>dda', opts)
@@ -207,7 +176,6 @@ keymap('n', '<F12>',  vim.lsp.buf.definition, opts)
 keymap('n', 'gd',     vim.lsp.buf.definition, opts)
 keymap('n', '<F2>',   vim.lsp.buf.rename, opts)
 keymap('n', '<C-.>',  vim.lsp.buf.code_action, opts)
-keymap('n', 'K',      vim.lsp.buf.hover, opts)
 keymap('n', 'gi',     vim.lsp.buf.implementation, opts)
 
 keymap('n', '<leader>w', ':w<CR>', opts)

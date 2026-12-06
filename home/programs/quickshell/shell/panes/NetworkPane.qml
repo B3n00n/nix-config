@@ -16,7 +16,7 @@ Pane {
 
     PaneTitle {
         icon: NetworkService.icon
-        title: NetworkService.wired ? "Ethernet" : NetworkService.wifiNetwork?.name ?? "Disconnected"
+        title: NetworkService.name
         accent: NetworkService.online ? Theme.blue : Theme.red
 
         Toggle {

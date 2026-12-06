@@ -2,22 +2,22 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
 
     readonly property int samples: 45
 
-    property real cpu: 0
+    property real cpu
     property var cpuHistory: []
-    property real memUsed: 0
+    property real memUsed
     property real memTotal: 1
     readonly property real mem: memUsed / memTotal
     property var memHistory: []
     property real temperature: -1
-    property string thermalZone: ""
-
-    property var previous: null
+    property string thermalZone
+    property var previous
 
     function push(history, value) { return history.concat([value]).slice(-samples); }
 
@@ -62,7 +62,7 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", "for z in /sys/class/thermal/thermal_zone*; do [ \"$(cat $z/type)\" = x86_pkg_temp ] && echo $z/temp && break; done; true"]
+        command: Programs.thermalZone
         stdout: StdioCollector { onStreamFinished: root.thermalZone = text.trim() }
     }
 

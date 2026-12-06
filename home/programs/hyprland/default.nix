@@ -3,7 +3,7 @@
 let
   c = theme.colors;
   inherit (theme) hyprRgba;
-  monitors = vars.hardware.monitors;
+  inherit (vars.hardware) monitors;
 
   call  = args: { _args = args; };
   curve = name: p1: p2: call [ name { type = "bezier"; points = [ p1 p2 ]; } ];
@@ -14,8 +14,7 @@ in
   imports = [ ./bindings.nix ];
 
   wayland.windowManager.hyprland = {
-    enable     = true;
-    configType = "lua";
+    enable = true;
 
     systemd.variables = [ "--all" ];
 
@@ -48,9 +47,10 @@ in
         dwindle.preserve_split = true;
 
         misc = {
-          force_default_wallpaper  = 0;
-          disable_hyprland_logo    = true;
-          disable_splash_rendering = true;
+          force_default_wallpaper    = 0;
+          disable_hyprland_logo      = true;
+          disable_splash_rendering   = true;
+          allow_session_lock_restore = true;
         };
 
         input = {
@@ -107,10 +107,7 @@ in
 
   services = {
     hyprpolkitagent.enable = true;
-    cliphist = {
-      enable      = true;
-      allowImages = true;
-    };
+    cliphist.enable        = true;
   };
 
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];

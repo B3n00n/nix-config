@@ -1,4 +1,4 @@
-{ pkgs, theme, vars, ... }:
+{ pkgs, theme, ... }:
 
 let
   c = theme.colors;
@@ -6,7 +6,7 @@ let
   radius = theme.border.radius;
   inner  = if radius > 2 then radius - 2 else 0;
   sans   = theme.fonts.sansSerif;
-  icons  = "Symbols Nerd Font";
+  icons  = theme.fonts.icons;
   width  = 780;
 
   banner = pkgs.runCommand "rofi-banner.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
@@ -18,9 +18,8 @@ let
 in
 {
   programs.rofi = {
-    enable   = true;
-    terminal = vars.apps.terminal;
-    theme    = "launcher";
+    enable = true;
+    theme  = "launcher";
 
     extraConfig = {
       show-icons          = true;
@@ -116,14 +115,14 @@ in
       }
 
       listview {
-          columns:      5;
-          lines:        3;
-          spacing:      10px;
-          fixed-height: true;
+          columns:       5;
+          lines:         3;
+          spacing:       10px;
+          fixed-height:  true;
           fixed-columns: true;
           flow:          horizontal;
-          scrollbar:    false;
-          cycle:        true;
+          scrollbar:     false;
+          cycle:         true;
       }
 
       element {

@@ -6,7 +6,10 @@ in
 {
   programs.hyprland.enable = true;
 
-  security.pam.services.hyprlock = { };
+  security.pam.services = {
+    hyprlock   = { };
+    quickshell = { };
+  };
 
   services.greetd = {
     enable = true;

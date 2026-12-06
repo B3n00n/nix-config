@@ -16,7 +16,7 @@ in
     fonts = attr {
       monospace = str;
       sansSerif = str;
-      terminal  = str;
+      icons     = str;
       size      = attr { normal = mkOption { type = types.ints.positive; }; };
     };
 
@@ -53,13 +53,9 @@ in
     apps = attr {
       neovim = attr {
         colorscheme = str;
-        lualine     = str;
         plugin      = package;
       };
-      spicetify = attr {
-        theme       = mkOption { type = types.attrs; };
-        colorScheme = str;
-      };
+      spicetify = attr { colorScheme = str; };
       vscode = attr {
         colorTheme = str;
         extension  = package;

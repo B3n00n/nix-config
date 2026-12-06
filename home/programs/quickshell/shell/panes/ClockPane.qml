@@ -82,11 +82,10 @@ RowLayout {
                 anchors.centerIn: parent
                 spacing: Style.gap
 
-                Text {
+                Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: Icons.bellOff
                     color: Theme.alpha(Theme.comment, 0.6)
-                    font.family: Theme.iconFont
                     font.pixelSize: 36
                 }
 

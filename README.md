@@ -12,13 +12,13 @@ NixOS + Hyprland, flake-based, themed end-to-end from a single palette file.
 |-----------------|----------------------------------------------------|
 | OS              | NixOS 26.05 (flakes)                               |
 | Compositor      | Hyprland                                           |
-| Shell UI        | Quickshell: bar, popovers, notifications, OSD      |
+| Shell UI        | Quickshell: bar, popovers, notifications, OSD, lock screen |
 | Launcher        | Rofi                                               |
 | Terminal        | Kitty                                              |
 | Shell           | Zsh + Oh-My-Zsh                                    |
 | Editor          | Neovim (LSP, Treesitter, Telescope), VS Code       |
 | Browser         | Firefox (themed via userChrome)                    |
-| Lock / idle     | Hyprlock + hypridle                                |
+| Lock / idle     | Quickshell lock + hypridle (Hyprlock fallback)     |
 | File manager    | Thunar                                             |
 | Audio           | PipeWire                                           |
 | Graphics        | Intel iGPU drives the displays, NVIDIA PRIME offload |
@@ -49,11 +49,11 @@ home/
 ├── theme/                   palette resolver, schema, helpers, palettes/
 ├── programs/                one module per application
 │   └── quickshell/          default.nix generates config/Theme.qml and config/Programs.qml
-│       └── shell/           config/ services/ widgets/ bar/ panes/ overlays/
+│       └── shell/           config/ services/ widgets/ bar/ panes/ overlays/ lock/
 ├── scripts/  scripts.nix    shell scripts wrapped with their runtime dependencies
 ├── templates.nix            Thunar "Create Document" templates
 └── xdg.nix                  user dirs, default applications
-assets/                      wallpapers, screenshots
+assets/                      wallpapers, screenshots, lock-screen GIF (gifs/)
 ```
 
 Modules receive `vars` (host settings) and, on the Home Manager side, `theme`
@@ -71,6 +71,7 @@ The shell is layered so state lives in one place:
 | `bar/`      | One module per bar pill                                      |
 | `panes/`    | Popover contents shown on hover                              |
 | `overlays/` | Notification toasts and the volume/brightness OSD           |
+| `lock/`     | Session lock: password field, media, status, session actions |
 
 ## Dev environments
 

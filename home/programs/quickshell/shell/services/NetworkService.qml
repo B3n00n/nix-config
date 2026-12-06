@@ -16,19 +16,14 @@ Singleton {
     readonly property bool wifiEnabled: Networking.wifiEnabled
     readonly property var networks: (wifi?.networks.values ?? [])
         .filter(n => n.name)
-        .sort((a, b) => b.connected - a.connected || strength(b) - strength(a))
+        .sort((a, b) => b.connected - a.connected || b.signalStrength - a.signalStrength)
         .slice(0, 7)
 
-    readonly property string name: wired ? "Wired" : wifiNetwork?.name ?? "Offline"
+    readonly property string name: wired ? "Ethernet" : wifiNetwork?.name ?? "Offline"
     readonly property string icon: wired ? Icons.ethernet : wifiNetwork ? wifiIcon(wifiNetwork) : Icons.wifiOff
-    property string address: ""
+    property string address
 
-    function strength(network) {
-        const s = network?.signalStrength ?? 0;
-        return s > 1 ? s / 100 : s;
-    }
-
-    function wifiIcon(network) { return Icons.wifiLevels[Math.min(4, Math.round(strength(network) * 4))]; }
+    function wifiIcon(network) { return Icons.wifiLevels[Math.round(network.signalStrength * 4)]; }
 
     function toggleWifi() { Networking.wifiEnabled = !Networking.wifiEnabled; }
 
@@ -41,7 +36,7 @@ Singleton {
     Process {
         id: addressProc
         running: true
-        command: ["ip", "-4", "-o", "route", "get", "1.1.1.1"]
+        command: Programs.routeSource
         stdout: StdioCollector {
             onStreamFinished: root.address = (text.match(/\bsrc (\S+)/) ?? [])[1] ?? ""
         }

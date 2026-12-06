@@ -9,7 +9,8 @@ let
   exec = keys: command: run keys command { };
   key  = ws: toString (lib.mod ws 10);
 
-  brightness = step: "brightnessctl -e4 -n2 set ${step} && ${lib.getExe' config.programs.quickshell.package "qs"} -c default ipc call brightness refresh";
+  qs         = "${lib.getExe' config.programs.quickshell.package "qs"} -c ${config.programs.quickshell.activeConfig}";
+  brightness = step: "brightnessctl -e4 -n2 set ${step} && ${qs} ipc call brightness refresh";
 
   clipboard = "cliphist list | rofi -dmenu -theme menu -p Clipboard -display-columns 2 -theme-str 'window { width: 640px; } listview { lines: 10; }' | cliphist decode | wl-copy";
 in

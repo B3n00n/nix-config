@@ -2,12 +2,5 @@ result
 result-*
 
 *.qcow2
-*.vdi
-*.vmdk
-
-*~
-.*.swp
-.*.swo
-*.bak
 
 .claude/settings.local.json

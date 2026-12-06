@@ -4,7 +4,7 @@ import qs.config
 Item {
     id: root
 
-    property real value: 0
+    property real value
     property color accent: Theme.primary
     readonly property bool dragging: area.pressed
 
@@ -15,29 +15,12 @@ Item {
 
     function commit(v) { moved(Math.max(0, Math.min(1, v))); }
 
-    Rectangle {
-        id: track
+    ProgressBar {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 6
-        radius: 3
-        color: Theme.surface1
-
-        Rectangle {
-            width: Math.max(height, track.width * Math.min(1, root.value))
-            height: parent.height
-            radius: parent.radius
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: Theme.alpha(root.accent, 0.7) }
-                GradientStop { position: 1; color: root.accent }
-            }
-
-            Behavior on width {
-                enabled: !root.dragging
-                NumberAnimation { duration: Style.fast; easing.type: Easing.OutCubic }
-            }
-        }
+        value: root.value
+        accent: root.accent
+        animated: !root.dragging
     }
 
     Rectangle {

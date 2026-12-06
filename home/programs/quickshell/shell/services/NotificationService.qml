@@ -6,12 +6,12 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    property bool doNotDisturb: false
+    property bool doNotDisturb
     property var entries: []
     readonly property var toasts: entries.filter(e => e.toast)
     readonly property int count: entries.length
 
-    function clear() { entries.slice().forEach(e => e.notification?.dismiss()); }
+    function clear() { entries.forEach(e => e.notification?.dismiss()); }
 
     function activate(entry) {
         const action = entry.notification?.actions.find(a => a.identifier === "default");

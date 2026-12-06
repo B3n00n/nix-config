@@ -9,7 +9,7 @@ in
     enable = true;
 
     font = {
-      name = theme.fonts.terminal;
+      name = theme.fonts.monospace;
       size = theme.fonts.size.normal;
     };
 

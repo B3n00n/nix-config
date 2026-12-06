@@ -14,11 +14,9 @@ Pane {
         Layout.fillWidth: true
         spacing: 8
 
-        Text {
+        Icon {
             text: parent.icon
             color: parent.accent
-            font.family: Theme.iconFont
-            font.pixelSize: Style.iconMedium
         }
         Text {
             Layout.fillWidth: true
@@ -40,12 +38,13 @@ Pane {
     Stat {
         icon: Icons.cpu
         title: "Processor"
-        value: `${Math.round(StatsService.cpu * 100)}%`
+        value: Style.percent(StatsService.cpu)
         accent: Theme.lightCyan
     }
     Sparkline {
         Layout.fillWidth: true
         values: StatsService.cpuHistory
+        capacity: StatsService.samples
         accent: Theme.lightCyan
     }
 
@@ -59,6 +58,7 @@ Pane {
     Sparkline {
         Layout.fillWidth: true
         values: StatsService.memHistory
+        capacity: StatsService.samples
         accent: Theme.purple
     }
 

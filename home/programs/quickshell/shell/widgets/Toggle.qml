@@ -4,7 +4,7 @@ import qs.config
 Rectangle {
     id: root
 
-    property bool checked: false
+    property bool checked
     signal toggled()
 
     implicitWidth: 40
